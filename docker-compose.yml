@@ -1,0 +1,71 @@
+version: "3.9"
+
+# ──────────────────────────────────────────────────────────────────
+# Smart Agriculture Platform — Docker Compose
+# Architecture Microservices
+# ──────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── 1. Yield Prediction Service (ce microservice) ──────────────
+  yield-prediction-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yield-prediction-service
+    ports:
+      - "8000:8000"
+    environment:
+      - ENV=production
+      - PORT=8000
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - agri-network
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.yield.rule=PathPrefix(`/api/yield`)"
+
+  # ── 2. Disease Detection Service (microservice compagnon) ──────
+  # disease-detection-service:
+  #   image: smart-agri/disease-detection:latest
+  #   container_name: disease-detection-service
+  #   ports:
+  #     - "8001:8001"
+  #   networks:
+  #     - agri-network
+
+  # ── 3. Weather Service (microservice compagnon) ────────────────
+  # weather-service:
+  #   image: smart-agri/weather-service:latest
+  #   container_name: weather-service
+  #   ports:
+  #     - "8002:8002"
+  #   environment:
+  #     - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+  #   networks:
+  #     - agri-network
+
+  # ── 4. API Gateway (point d'entrée unique) ─────────────────────
+  # api-gateway:
+  #   image: nginx:alpine
+  #   container_name: api-gateway
+  #   ports:
+  #     - "80:80"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/nginx.conf:ro
+  #   depends_on:
+  #     - yield-prediction-service
+  #   networks:
+  #     - agri-network
+
+networks:
+  agri-network:
+    driver: bridge
+    name: smart-agriculture-network

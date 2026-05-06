@@ -1,0 +1,21 @@
+{
+  "mae": 1.593,
+  "rmse": 2.5378,
+  "r2_score": 0.9138,
+  "cv_r2_mean": 0.8988,
+  "cv_r2_std": 0.0195,
+  "train_size": 800,
+  "test_size": 200,
+  "features": [
+    "Region",
+    "Soil_Type",
+    "Crop",
+    "Rainfall_mm",
+    "Temperature_Celsius",
+    "Fertilizer_Used",
+    "Irrigation_Used",
+    "Weather_Condition",
+    "Days_to_Harvest"
+  ],
+  "model": "RandomForestRegressor(n_estimators=200)"
+}
